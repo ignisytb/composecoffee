@@ -37,7 +37,7 @@ for epoch in range(epochs):
     losses.append(avg_loss)
     print(f"Epoch [{epoch+1}/{epochs}] Loss: {avg_loss:.4f}")
 
-torch.save(model.state_dict(), f"./model/3-500-5-direct.pt")
+torch.save(model.state_dict(), f"./model/3-500-5-normalize.pt")
 
 x = np.arange(1, epochs+1)
 y = np.array(losses)
