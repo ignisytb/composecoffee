@@ -7,12 +7,12 @@ import torch.nn.functional as F
 
 from torchvision import transforms
 
-from LargeModel import LargeCNN
+from ResNet32 import ResNet32
 
 from params import *
 
-model = LargeCNN(1)
-model.load_state_dict(torch.load("./model/captcha-resnet.pt"))
+model = ResNet32(1).to(device)
+model.load_state_dict(torch.load(f"./model/{model_name}.pt"))
 
 T = transforms.Compose([
     transforms.ToTensor(),
@@ -29,3 +29,4 @@ print(outputs.shape)
 outputs = F.softmax(outputs, 2)
 for i in outputs[0]:
     print(CHARSET[np.argmax(i.detach().numpy(),0)], end="")
+print()

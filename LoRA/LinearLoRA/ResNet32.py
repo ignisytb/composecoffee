@@ -30,7 +30,7 @@ class Block(nn.Module):
 
         return F.relu(x)
 
-class LargeCNN(nn.Module):
+class ResNet32(nn.Module):
     def __init__(
         self,
         in_channel,
@@ -85,5 +85,10 @@ class LargeCNN(nn.Module):
         return x
 
 if __name__ == "__main__":
-    model = LargeCNN(1).to(device)
-    print(model)
+    model = ResNet32(1).to(device)
+
+    model.train()
+    print(model.layer1[0].bn1.training)
+
+    model.eval()
+    print(model.layer1[0].bn1.training)
