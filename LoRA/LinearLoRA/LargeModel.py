@@ -3,56 +3,87 @@ import torch.nn as nn
 import torch.nn.functional as F
 import torch.optim as optim
 
-from captcha_dataset import train_data
 from params import *
+
+class Block(nn.Module):
+    def __init__(self, in_channels, out_channels, stride=1, downsample=None):
+        super().__init__()
+        self.conv1 = nn.Conv2d(in_channels, out_channels, 3, stride, 1)
+        self.bn1 = nn.BatchNorm2d(out_channels)
+
+        self.conv2 = nn.Conv2d(out_channels, out_channels, 3, 1, 1)
+        self.bn2 = nn.BatchNorm2d(out_channels)
+
+        self.downsample = downsample
+    
+    def forward(self, x):
+        identity = x
+
+        if self.downsample != None:
+            identity = self.downsample(x)
+
+        x = self.bn1(self.conv1(x))
+        x = F.relu(x)
+        
+        x = self.bn2(self.conv2(x))
+        x += identity
+
+        return F.relu(x)
 
 class LargeCNN(nn.Module):
     def __init__(
         self,
+        in_channel,
     ):
-        super(LargeCNN, self).__init__()
-        self.seq1 = nn.Sequential(
-            nn.Conv2d(3, 100, 5, 1, 2),
-            nn.Conv2d(100, 200, 5, 1, 2),
-            nn.Conv2d(200, 500, 5, 1, 2),
-        )
-        self.seq2 = nn.Sequential(
-            nn.Conv2d(500, 200, 5, 1, 2),
-            nn.Conv2d(200, 50, 5, 1, 2),
-            nn.Conv2d(50, 5, 5, 1, 2),
-        )
-        self.flatten = nn.Flatten(start_dim=1)
-        self.linear = nn.Linear(30000, 5)
+        super().__init__()
+
+        self.in_channel = 64
+        
+        self.conv1 = nn.Conv2d(in_channel, 64, 7, 2, 3)
+        self.bn1 = nn.BatchNorm2d(64)
+        self.pool1 = nn.MaxPool2d(3, 2, 1)
+
+        self.layer1 = self._layer(64, 3)
+        self.layer2 = self._layer(128, 4, 2)
+        self.layer3 = self._layer(256, 6, 2)
+        self.layer4 = self._layer(512, 3, 2)
+
+        self.avgpool = nn.AdaptiveMaxPool2d((1,1))
+        self.fc = nn.Linear(512, 5*62)
+    
+    def _layer(self, out_channel, block, stride=1):
+        downsample = None
+        if stride!=1 and self.in_channel != out_channel:
+            downsample = nn.Sequential(
+                nn.Conv2d(self.in_channel, out_channel, 1, stride),
+                nn.BatchNorm2d(out_channel)
+            )
+        
+        layers = [Block(self.in_channel, out_channel, stride, downsample)]
+        self.in_channel = out_channel
+
+        for _ in range(1, block):
+            layers.append(Block(out_channel, out_channel))
+        
+        return nn.Sequential(*layers)
+        
     
     def forward(self, x):
-        x = self.seq1(x)
-        x = self.seq2(x)
-        x = self.flatten(x)
-        x = self.linear(x)
+        x = self.pool1(F.relu(self.bn1(self.conv1(x))))
+
+        x = self.layer1(x)
+        x = self.layer2(x)
+        x = self.layer3(x)
+        x = self.layer4(x)
+
+        x = self.avgpool(x)
+        x = torch.flatten(x, 1)
+
+        x = self.fc(x)
+        x = x.view(-1, 5, 62)
+
         return x
 
 if __name__ == "__main__":
-    model = LargeCNN().to(device)
-    criterion = nn.CrossEntropyLoss()
-    optimizer = optim.Adam(model.parameters(), lr = learning_rate)
-    losses = []
-    
-
-    for epoch in range(epochs):
-
-        model.train()
-        tot_loss = 0
-
-        for x, y in train_data:
-            x, y = x.to(device), y.to(device)
-
-            optimizer.zero_grad()
-            outputs = model(x)
-            loss = criterion(outputs, y)
-            loss.backward()
-            optimizer.step()
-
-            tot_loss += loss.item()
-        
-        avg_loss = tot_loss / len(train_data)
-        print(f"Epoch [{epoch+1}/{epochs}] Loss: {avg_loss:.4f}")
+    model = LargeCNN(1).to(device)
+    print(model)

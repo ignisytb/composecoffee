@@ -4,7 +4,7 @@ from PIL import Image
 import numpy as np
 
 import torch
-from torch.utils.data import DataLoader, Dataset
+from torch.utils.data import DataLoader, Dataset, random_split, ConcatDataset
 
 import torchvision
 from torchvision import transforms
@@ -36,11 +36,25 @@ class CaptchaDataset(Dataset):
 
 T = transforms.Compose([
     transforms.ToTensor(),
-    transforms.Normalize(mean=(0.5, 0.5, 0.5), std=(0.5, 0.5, 0.5)),
+    transforms.Resize((112, 112)),
+    transforms.Grayscale(num_output_channels=1),
+    transforms.Normalize(mean=(0.5), std=(0.5)),
 ])
 
-trainset = CaptchaDataset("./data/CAPTCHA", T)
-train_data = DataLoader(trainset, batch_size=batchsize, shuffle=True)
+dataset1 = CaptchaDataset("C:\\Users\\ksaya\\Documents\\DGIST\\UGRP\\fine-tuning\\LoRA\\LinearLoRA\\data\\CAPTCHA\\1", T)
+dataset2 = CaptchaDataset("C:\\Users\\ksaya\\Documents\\DGIST\\UGRP\\fine-tuning\\LoRA\\LinearLoRA\\data\\CAPTCHA\\2", T)
+dataset = ConcatDataset([dataset1, dataset2])
+
+dataset_size = len(dataset)
+train_size = int(dataset_size * 0.8)
+validation_size = int(dataset_size * 0.1)
+test_size = dataset_size - train_size - validation_size
+
+train_dataset, validation_dataset, test_dataset = random_split(dataset, [train_size, validation_size, test_size])
+
+train_data = DataLoader(train_dataset, batch_size=batchsize, shuffle=True)
+validation_data = DataLoader(validation_dataset, batch_size=batchsize, shuffle=True)
+test_data = DataLoader(test_dataset, batch_size=batchsize, shuffle=True)
 
 if __name__=="__main__":
     for x, y in train_data:
