@@ -6,7 +6,7 @@ model_name = "captchat-resnet50-grayscale"
 
 batchsize = 100
 learning_rate = 0.001
-epochs = 100
+epochs = 20
 
 device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
 

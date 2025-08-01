@@ -19,7 +19,7 @@ epoch = 0
 
 
 start = datetime.datetime.now()
-
+min_loss = 20
 
 for epoch in range(epoch, epochs):
 
@@ -65,19 +65,15 @@ for epoch in range(epoch, epochs):
     spentime = datetime.datetime.now()-start
     print(f"Time: {spentime.total_seconds()} sec | Epoch [{epoch+1}/{epochs}] | Train Loss: {train_avg_loss:.4f} | Valid Loss: {valid_avg_loss:.4f}")
 
-    torch.save({
-        'epoch': epoch,
-        'model_state_dict': model.state_dict(),
-        'optimizer_state_dict': optimizer.state_dict(),
-        'loss': train_avg_loss,
-    }, f"./model/{model_name}.pt")
-
-torch.save({
-    'epoch': epoch,
-    'model_state_dict': model.state_dict(),
-    'optimizer_state_dict': optimizer.state_dict(),
-    'loss': train_avg_loss,
-}, f"./model/{model_name}.pt")
+    if valid_avg_loss < min_loss:
+        torch.save({
+            'epoch': epoch,
+            'model_state_dict': model.state_dict(),
+            'optimizer_state_dict': optimizer.state_dict(),
+            'loss': train_avg_loss,
+        }, f"./model/{model_name}.pt")
+        min_loss = valid_avg_loss
+        print("Minimum Loss Detected, Model Saved!")
 
 writer.flush()
 writer.close()

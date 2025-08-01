@@ -5,8 +5,6 @@ import torch.optim as optim
 
 from params import *
 
-from captcha_dataset import train_data
-
 class Block(nn.Module):
     def __init__(self, in_channels, out_channels, stride=1, downsample=None):
         super().__init__()
@@ -95,10 +93,3 @@ class ResNet50(nn.Module):
 
 if __name__ == "__main__":
     model = ResNet50(1)
-
-    for x, y in train_data:
-        x, y = x, y.long()
-
-        outputs = model(x)
-        print(outputs.size())
-        print(y.size())

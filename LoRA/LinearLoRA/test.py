@@ -7,12 +7,12 @@ import torch.nn.functional as F
 
 from torchvision import transforms
 
-from ResNet32 import ResNet32
+from ResNet50 import ResNet50
 
 from params import *
 
-model = ResNet32(1).to(device)
-model.load_state_dict(torch.load(f"./model/{model_name}.pt"))
+model = ResNet50(1)
+model.load_state_dict(torch.load(f"./model/{model_name}.pt")["model_state_dict"])
 
 T = transforms.Compose([
     transforms.ToTensor(),
