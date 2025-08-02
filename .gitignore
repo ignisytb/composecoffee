@@ -4,3 +4,4 @@
 
 /ComposeCoffee/runs/*
 /ComposeCoffee/data/aihub-en-ko-translation-row/*
+/ComposeCoffee/__pycache__/*
