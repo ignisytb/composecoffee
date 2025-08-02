@@ -1,3 +1,7 @@
 /LoRA/LinearLoRA/data/*
 /LoRA/LinearLoRA/runs/*
 /LoRA/LinearLoRA/model/*
+
+/ComposeCoffee/data/*
+/ComposeCoffee/runs/*
+/ComposeCoffee/model/*
