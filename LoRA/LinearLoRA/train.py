@@ -82,7 +82,7 @@ writer.close()
 tot_loss = 0
 model.eval()
 with torch.no_grad():
-    for x, y in train_data:
+    for x, y in test_data:
         x, y = x.to(device), y.long().to(device)
 
         outputs = model(x)

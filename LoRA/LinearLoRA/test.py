@@ -1,5 +1,6 @@
 from PIL import Image
 import numpy as np
+import cv2
 
 import torch
 import torch.nn as nn
@@ -21,7 +22,17 @@ T = transforms.Compose([
     transforms.Normalize(mean=(0.5), std=(0.5)),
 ])
 
-img = Image.open("./data/test/test.jpg").convert("RGB")
+img = Image.open("./data/test/1af4K.jpg").convert("RGB")
+
+img_np = T(img).numpy()
+img_np = np.transpose(img_np, (1, 2, 0))
+img_np = ((img_np + 1) * 127.5).astype(np.uint8)
+if img_np.shape[2] == 1:
+    img_np = img_np[:, :, 0]
+cv2.imshow("hello", img_np)
+cv2.waitKey(0)
+cv2.destroyAllWindows()
+
 img = [T(img)]
 img = torch.stack(img)
 outputs = model(img)
