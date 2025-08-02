@@ -1,0 +1,11 @@
+ComposeCoffee/model/* filter=lfs diff=lfs merge=lfs -text
+ComposeCoffee/data/aihub-en-ko-translation/1/* filter=lfs diff=lfs merge=lfs -text
+ComposeCoffee/data/aihub-en-ko-translation/2/* filter=lfs diff=lfs merge=lfs -text
+ComposeCoffee/data/aihub-en-ko-translation/3/* filter=lfs diff=lfs merge=lfs -text
+ComposeCoffee/data/aihub-en-ko-translation/4/* filter=lfs diff=lfs merge=lfs -text
+ComposeCoffee/data/aihub-en-ko-translation/5/* filter=lfs diff=lfs merge=lfs -text
+ComposeCoffee/data/aihub-en-ko-translation/6/* filter=lfs diff=lfs merge=lfs -text
+ComposeCoffee/data/aihub-en-ko-translation/7/* filter=lfs diff=lfs merge=lfs -text
+ComposeCoffee/data/aihub-en-ko-translation/8/* filter=lfs diff=lfs merge=lfs -text
+ComposeCoffee/data/aihub-en-ko-translation/9/* filter=lfs diff=lfs merge=lfs -text
+ComposeCoffee/data/aihub-en-ko-translation/10/* filter=lfs diff=lfs merge=lfs -text
