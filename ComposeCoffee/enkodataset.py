@@ -9,8 +9,8 @@ from params import *
 def collate_batch(batch):
     x_list, y_list = zip(*batch)  # 각각 list of Tensors
 
-    x_batch = pad_sequence(x_list, batch_first=True, padding_value=0)  # (B, max_len)
-    y_batch = pad_sequence(y_list, batch_first=True, padding_value=0)
+    x_batch = pad_sequence(x_list, batch_first=True, padding_value=tokenizer.pad_token_id)  # (B, max_len)
+    y_batch = pad_sequence(y_list, batch_first=True, padding_value=tokenizer.pad_token_id)
 
     return x_batch, y_batch
 
@@ -19,7 +19,7 @@ class Aihub_enko(Dataset):
             self,
             path,
             tokenizer=None,
-            max_length=64,
+            max_length=100,
         ):
         super().__init__()
         
@@ -37,9 +37,17 @@ class Aihub_enko(Dataset):
                 x = self.tokenizer(
                     x, max_length=self.max_length, return_tensors="pt", truncation=True
                 )["input_ids"].squeeze(0)
+                x = torch.cat([
+                    torch.tensor([tokenizer.bos_token_id]),
+                    x,
+                ])
                 y = self.tokenizer(
                     y, max_length=self.max_length, return_tensors="pt", truncation=True
                 )["input_ids"].squeeze(0)
+                y = torch.cat([
+                    torch.tensor([tokenizer.bos_token_id]),
+                    y,
+                ])
             
             self.x.append(x)
             self.y.append(y)
@@ -51,18 +59,18 @@ class Aihub_enko(Dataset):
         return self.x[index], self.y[index]
     
 datasets = []
-for i in range(0, 10, 2):
+for i in range(0, 10):
     datasets.append(Aihub_enko(path=f"aihub-en-ko-translation/{i+1}", tokenizer=tokenizer))
 
 dataset = ConcatDataset(datasets)
 
-dataset_size = len(dataset)
+dataset_size = int(len(dataset) * 0.01)
 train_size = int(dataset_size * 0.8)
 validation_size = int(dataset_size * 0.1)
 test_size = dataset_size - train_size - validation_size
 print(f"Total dataset Size: {dataset_size} | Train dataset size: {train_size} | Validation dataset size: {validation_size} | Test dataset size: {test_size}")
 
-train_dataset, validation_dataset, test_dataset = random_split(dataset, [train_size, validation_size, test_size])
+train_dataset, validation_dataset, test_dataset, _ = random_split(dataset, [train_size, validation_size, test_size, len(dataset)-dataset_size])
 
 train_data = DataLoader(train_dataset, batch_size=batchsize, shuffle=True, collate_fn=collate_batch)
 validation_data = DataLoader(validation_dataset, batch_size=batchsize, shuffle=True, collate_fn=collate_batch)

@@ -1,4 +1,4 @@
-import datetime
+import datetime, tqdm
 
 import torch
 import torch.nn as nn
@@ -6,36 +6,40 @@ import torch.nn.functional as F
 import torch.optim as optim
 from torch.utils.tensorboard import SummaryWriter
 
-from RNN import SimpleSeq2Seq
+from RNN import Encoder, Decoder, Seq2Seq
 from params import *
 from enkodataset import train_data, validation_data
 
 writer = SummaryWriter()
-vocab_size = tokenizer.vocab_size
+vocab_size = tokenizer.vocab_size + 1
+enc = Encoder(vocab_size, 256, 512).to(device)
+dec = Decoder(vocab_size, 256, 512).to(device)
+model = Seq2Seq(enc, dec).to(device)
 
-model = SimpleSeq2Seq(vocab_size, vocab_size).to(device)
+
 criterion = nn.CrossEntropyLoss(ignore_index=tokenizer.pad_token_id)
 optimizer = optim.Adam(model.parameters(), lr = learning_rate)
 epoch = 0
 
-
 start = datetime.datetime.now()
 
+
+min_loss = 100
 for epoch in range(epoch, epochs):
 
     model.train()
     ##### Train #####
     tot_loss = 0
 
-    for x, y in train_data:
+    for x, y in tqdm.tqdm(train_data):
         x, y = x.to(device), y.to(device)
-        y_input = y[:, :-1]
-        y_target = y[:, 1:]
 
         optimizer.zero_grad()
-        outputs = model(x, y_input)
+        outputs = model(x, y)
 
-        loss = criterion(outputs.reshape(-1, outputs.shape[-1]), y_target.reshape(-1))
+        outputs = outputs[:, 1:].reshape(-1, outputs.shape[-1])
+        y = y[:, 1:].reshape(-1)
+        loss = criterion(outputs, y)
         loss.backward()
         optimizer.step()
 
@@ -48,14 +52,14 @@ for epoch in range(epoch, epochs):
     tot_loss = 0
     model.eval()
     with torch.no_grad():
-        for x, y in validation_data:
+        for x, y in tqdm.tqdm(validation_data):
             x, y = x.to(device), y.to(device)
-            y_input = y[:, :-1]
-            y_target = y[:, 1:]
 
-            outputs = model(x, y_input)
+            outputs = model(x, y)
 
-            loss = criterion(outputs.reshape(-1, outputs.shape[-1]), y_target.reshape(-1))
+            outputs = outputs[:, 1:].reshape(-1, outputs.shape[-1])
+            y = y[:, 1:].reshape(-1)
+            loss = criterion(outputs, y)
 
             tot_loss += loss.item()
     
@@ -71,6 +75,15 @@ for epoch in range(epoch, epochs):
         'optimizer_state_dict': optimizer.state_dict(),
         'loss': train_avg_loss,
     }, f"./model/{model_name}.pt")
+
+    if valid_avg_loss < min_loss:
+        min_loss = valid_avg_loss
+        torch.save({
+            'epoch': epoch,
+            'model_state_dict': model.state_dict(),
+            'optimizer_state_dict': optimizer.state_dict(),
+            'loss': train_avg_loss,
+        }, f"./model/{model_name}-minimum.pt")
 
 torch.save({
     'epoch': epoch,
