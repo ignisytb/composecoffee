@@ -28,8 +28,8 @@
 - batch size를 10으로 줄였음
 - lr을 0.01으로 증가
 
-### Aug05_18-18-04_DESKTOP-58S883N (Seq2Seq-100-001.pt)
+### Aug05_18-18-04_DESKTOP-58S883N (~~Seq2Seq-100-001.pt~~)
 - padding 다시 잘 해줌
 
-### Aug05_??????
+### Aug06_20-51-43_DESKTOP-58S883N (Seq2Seq-100-001.pt)
 - batch size를 100으로 다시 증가, lr을 0.001으로 다시 감소

@@ -26,6 +26,7 @@ start = datetime.datetime.now()
 
 min_loss = 100
 for epoch in range(epoch, epochs):
+    teacher_forcing_ratio = max(0.5 * (0.99 ** epoch), 0.1)
 
     model.train()
     ##### Train #####
@@ -35,7 +36,7 @@ for epoch in range(epoch, epochs):
         x, y = x.to(device), y.to(device)
 
         optimizer.zero_grad()
-        outputs = model(x, y)
+        outputs = model(x, y,teacher_forcing_ratio)
 
         outputs = outputs[:, 1:].reshape(-1, outputs.shape[-1])
         y = y[:, 1:].reshape(-1)
@@ -55,7 +56,7 @@ for epoch in range(epoch, epochs):
         for x, y in tqdm.tqdm(validation_data):
             x, y = x.to(device), y.to(device)
 
-            outputs = model(x, y)
+            outputs = model(x, y,teacher_forcing_ratio)
 
             outputs = outputs[:, 1:].reshape(-1, outputs.shape[-1])
             y = y[:, 1:].reshape(-1)

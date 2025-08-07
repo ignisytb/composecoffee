@@ -3,9 +3,9 @@ from transformers import AutoTokenizer
 
 model_name = "Seq2Seq-100-001"
 
-batchsize = 100
+batchsize = 32
 epochs = 100
-learning_rate = 0.001
+learning_rate = 5e-5
 
 tokenizer = AutoTokenizer.from_pretrained("Helsinki-NLP/opus-mt-ko-en")
 special_tokens_dict = {"bos_token": "<sos>"}

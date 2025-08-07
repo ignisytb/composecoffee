@@ -10,8 +10,7 @@ vocab_size = tokenizer.vocab_size + 1
 enc = Encoder(vocab_size, 256, 512).to(device)
 dec = Decoder(vocab_size, 256, 512).to(device)
 model = Seq2Seq(enc, dec).to(device)
-model.load_state_dict(torch.load(f"./model/{model_name}.pt")["model_state_dict"])
-model.eval()
+model.load_state_dict(torch.load(f"./model/{model_name}_minimum.pt")["model_state_dict"])
 
 def translate_sentence(sentence, max_len=64):
     model.eval()
@@ -28,23 +27,22 @@ def translate_sentence(sentence, max_len=64):
         hidden, cell = model.encoder(tokens)
 
     # 3. 디코더 반복 시작
-    input_token = torch.tensor([tokenizer.bos_token_id], device=device)  # decoder 시작 token
-    outputs = []
+    input = torch.tensor([tokenizer.bos_token_id], device=device)  # decoder 시작 token
 
-    for _ in range(max_len):
-        with torch.no_grad():
-            output, hidden, cell = model.decoder(input_token, hidden, cell)
+    outputs = torch.zeros(1, max_len, vocab_size)
+    outputs[0,0]=input
 
-        pred_token = output.argmax(1).item()
-        if pred_token == tokenizer.eos_token_id:
-            break
-        outputs.append(pred_token)
-        input_token = torch.tensor([pred_token], device=device)
+    for t in range(1, max_len):
+        output, hidden, cell = model.decoder(input, hidden, cell)
 
+        top1 = output.argmax(1)
+        input = top1
+        outputs[0,t]=top1
+
+    print(outputs)
     # 4. 결과 디코딩
     translation = tokenizer.decode(
         [t for t in outputs if 0 <= t < tokenizer.vocab_size],
-        skip_special_tokens=True,
     )
     return translation
 
